@@ -1,0 +1,169 @@
+erDiagram
+    UTILIZADOR {
+        int IdUtilizador PK
+        string Nome
+        string Email UK
+        string FotografiaUrl
+        string ProvedorOAuth
+        string IdExterno
+        datetime DataRegisto
+        string NivelAcesso
+        string Estado
+    }
+    ALERGIA {
+        int IdAlergia PK
+        string Nome UK
+        string Descricao
+    }
+    DIETA {
+        int IdDieta PK
+        string Nome UK
+        string Descricao
+    }
+    UTILIZADOR_ALERGIA {
+        int IdUtilizador PK, FK
+        int IdAlergia PK, FK
+    }
+    UTILIZADOR_DIETA {
+        int IdUtilizador PK, FK
+        int IdDieta PK, FK
+    }
+    INGREDIENTE {
+        int IdIngrediente PK
+        string Nome UK
+        string Categoria
+        string UnidadePadrao
+        decimal CaloriasPor100
+        boolean Ativo
+    }
+    INGREDIENTE_ALERGENIO {
+        int IdIngrediente PK, FK
+        int IdAlergia PK, FK
+    }
+    PREFERENCIA_INGREDIENTE {
+        int IdUtilizador PK, FK
+        int IdIngrediente PK, FK
+        string Preferencia
+        string Motivo
+        datetime DataAtualizacao
+    }
+    DESPENSA_ITEM {
+        int IdItem PK
+        int IdUtilizador FK
+        int IdIngrediente FK
+        decimal Quantidade
+        string Unidade
+        date DataValidade
+        datetime DataAdicao
+    }
+    RECEITA {
+        int IdReceita PK
+        string Titulo
+        string Descricao
+        int TempoPreparacao
+        int Porcoes
+        decimal Calorias
+        decimal Proteinas
+        decimal Hidratos
+        decimal Gorduras
+        string Categoria
+        string Origem
+        string EstadoModeracao
+        int IdCriador FK
+        datetime DataCriacao
+    }
+    RECEITA_INGREDIENTE {
+        int IdReceita PK, FK
+        int IdIngrediente PK, FK
+        decimal Quantidade
+        string Unidade
+    }
+    RECEITA_PASSO {
+        int IdPasso PK
+        int IdReceita FK
+        int Ordem
+        string Instrucao
+    }
+    FAVORITO {
+        int IdUtilizador PK, FK
+        int IdReceita PK, FK
+        datetime DataGuardado
+    }
+    AVALIACAO_RECEITA {
+        int IdAvaliacao PK
+        int IdUtilizador FK
+        int IdReceita FK
+        int Rating
+        string Comentario
+        datetime DataAvaliacao
+    }
+    PLANO_ALIMENTAR {
+        int IdPlano PK
+        int IdUtilizador FK
+        string Periodo
+        date DataInicio
+        date DataFim
+        string Estado
+    }
+    REFEICAO_PLANO {
+        int IdRefeicao PK
+        int IdPlano FK
+        int IdReceita FK
+        date DataRefeicao
+        string TipoRefeicao
+        string Estado
+    }
+    HISTORICO_IA {
+        int IdHistorico PK
+        int IdUtilizador FK
+        int IdReceita FK
+        int IdPlano FK
+        string TipoPedido
+        string ModeloIA
+        int TokensEntrada
+        int TokensSaida
+        string Estado
+        datetime DataPedido
+    }
+    NOTIFICACAO {
+        int IdNotificacao PK
+        int IdUtilizador FK
+        string Tipo
+        string Mensagem
+        datetime DataEnvio
+        boolean Lida
+    }
+    PARAMETRO_SISTEMA {
+        string Chave PK
+        string Valor
+        string Descricao
+        datetime DataAtualizacao
+        int IdAdminAtualizacao FK
+    }
+
+    UTILIZADOR ||--o{ UTILIZADOR_ALERGIA : "declara"
+    ALERGIA ||--o{ UTILIZADOR_ALERGIA : "é declarada em"
+    UTILIZADOR ||--o{ UTILIZADOR_DIETA : "segue"
+    DIETA ||--o{ UTILIZADOR_DIETA : "é seguida em"
+    ALERGIA ||--o{ INGREDIENTE_ALERGENIO : "classifica"
+    INGREDIENTE ||--o{ INGREDIENTE_ALERGENIO : "contém alergénio"
+    UTILIZADOR ||--o{ PREFERENCIA_INGREDIENTE : "avalia"
+    INGREDIENTE ||--o{ PREFERENCIA_INGREDIENTE : "é avaliado em"
+    UTILIZADOR ||--o{ DESPENSA_ITEM : "possui"
+    INGREDIENTE ||--o{ DESPENSA_ITEM : "corresponde a"
+    UTILIZADOR |o--o{ RECEITA : "cria"
+    RECEITA ||--o{ RECEITA_INGREDIENTE : "contém"
+    INGREDIENTE ||--o{ RECEITA_INGREDIENTE : "compõe"
+    RECEITA ||--o{ RECEITA_PASSO : "é descrita por"
+    UTILIZADOR ||--o{ FAVORITO : "guarda"
+    RECEITA ||--o{ FAVORITO : "é guardada em"
+    UTILIZADOR ||--o{ AVALIACAO_RECEITA : "escreve"
+    RECEITA ||--o{ AVALIACAO_RECEITA : "recebe"
+    UTILIZADOR ||--o{ PLANO_ALIMENTAR : "tem"
+    PLANO_ALIMENTAR ||--o{ REFEICAO_PLANO : "é composto por"
+    RECEITA ||--o{ REFEICAO_PLANO : "é usada em"
+    UTILIZADOR ||--o{ HISTORICO_IA : "solicita"
+    RECEITA |o--o{ HISTORICO_IA : "resulta em"
+    PLANO_ALIMENTAR |o--o{ HISTORICO_IA : "resulta em"
+    UTILIZADOR ||--o{ NOTIFICACAO : "recebe"
+    UTILIZADOR |o--o{ PARAMETRO_SISTEMA : "atualiza"
