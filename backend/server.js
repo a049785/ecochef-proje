@@ -7,6 +7,7 @@ const catalogoRoutes = require('./routes/catalogoRoutes');
 const despensaRoutes = require('./routes/despensaRoutes');
 const perfilRoutes = require('./routes/perfilRoutes');
 const authRoutes = require('./routes/authRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const { googleAuthMiddleware } = require('./middleware/googleAuth');
 
 const app = express();
@@ -20,7 +21,7 @@ app.use(cors({
 app.use(express.json());
 
 // Servir ficheiros estáticos do frontend (em produção)
-app.use(express.static(path.join(__dirname, '../public')));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Verificacao rapida de estado da API
 app.get('/api/health', (req, res) => {
@@ -30,6 +31,13 @@ app.get('/api/health', (req, res) => {
 // Rotas de autenticação (públicas)
 app.use('/api/auth', authRoutes);
 
+// Configuração pública para o frontend (ex.: Google Client ID)
+app.get('/api/config', (req, res) => {
+  res.json({
+    googleClientId: process.env.GOOGLE_CLIENT_ID || '',
+  });
+});
+
 // Middleware de autenticação para rotas protegidas
 app.use('/api', googleAuthMiddleware);
 
@@ -38,10 +46,13 @@ app.use('/api', catalogoRoutes);
 app.use('/api', despensaRoutes);
 app.use('/api', perfilRoutes);
 
+// Rotas de Administração (protegidas + requireAdmin)
+app.use('/api/admin', adminRoutes);
+
 // Fallback para SPA (servir index.html para rotas não-API)
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/index.html'));
-});
+    res.sendFile(path.join(__dirname, 'public/index.html'));
+  });
 
 // Tratamento global de erros
 app.use((err, req, res, next) => {

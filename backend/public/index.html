@@ -7,7 +7,9 @@
     <link rel="stylesheet" href="style.css">
     <!-- Google Identity Services -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <!-- Configuração do Google Client ID (substitua pelo seu ou injete via CI/CD) -->
+    <!-- Preenchido dinamicamente via /api/config (backend) ou fallback para esta meta tag.
+         SUBSTITUA 'SEU_GOOGLE_CLIENT_ID_AQUI' pelo seu Client ID real do Google Cloud Console.
+         OU configure GOOGLE_CLIENT_ID no .env.local do backend (recomendado para produção). -->
     <meta name="google-client-id" content="SEU_GOOGLE_CLIENT_ID_AQUI">
 </head>
 <body>
@@ -16,12 +18,12 @@
     <nav class="navbar" id="main-nav" style="display:none;">
         <h2>EcoChef 🥑</h2>
         <div class="nav-links">
-            <button onclick="showScreen('dashboard-screen')">Dashboard</button>
-            <button onclick="showScreen('pantry-screen')">Despensa / Filtros</button>
-            <button onclick="showScreen('recipe-history-screen')">Histórico</button>
-            <button onclick="showScreen('favorites-screen')">Favoritos</button>
-            <button id="admin-nav-btn" style="display:none;" onclick="showScreen('admin-screen')">Admin</button>
-            <button class="logout-btn" onclick="logout()">Sair</button>
+            <button type="button" onclick="showScreen('dashboard-screen')">Dashboard</button>
+            <button type="button" onclick="showScreen('pantry-screen')">Despensa / Filtros</button>
+            <button type="button" onclick="showScreen('recipe-history-screen')">Histórico</button>
+            <button type="button" onclick="showScreen('favorites-screen')">Favoritos</button>
+            <button type="button" id="admin-nav-btn" style="display:none;" onclick="showScreen('admin-screen')">Admin</button>
+            <button type="button" class="logout-btn" onclick="logout()">Sair</button>
         </div>
         <div class="user-info" id="user-info" style="display:none;"></div>
     </nav>
@@ -33,7 +35,6 @@
             <h1>Bem-vindo ao EcoChef 🌿</h1>
             <p>Planeamento de refeições inteligente baseado em IA</p>
             <div class="login-box">
-                <!-- Botão Google Sign-In será renderizado aqui -->
                 <div id="google-signin-btn"></div>
                 <p id="login-error" class="error-message" style="display:none;"></p>
             </div>
@@ -43,11 +44,9 @@
         <section id="dashboard-screen" class="card hidden">
             <h1>Dashboard do Utilizador</h1>
             <p id="dashboard-welcome" class="welcome-message"></p>
-            <div class="grid" id="daily-menu">
-                <!-- Preenchido via JS com dados da API -->
-            </div>
+            <div class="grid" id="daily-menu"></div>
             <br>
-            <button class="btn btn-primary" onclick="showScreen('pantry-screen')">
+            <button type="button" class="btn btn-primary" onclick="showScreen('pantry-screen')">
                 ➕ Gerar Nova Receita com Ingredientes da Despensa
             </button>
         </section>
@@ -58,10 +57,10 @@
             <p>Gere os seus ingredientes, alergias, dietas e lista negra</p>
 
             <div class="tabs">
-                <button class="tab-btn active" onclick="showTab('pantry-tab')">🥫 Despensa</button>
-                <button class="tab-btn" onclick="showTab('allergies-tab')">🚫 Alergias</button>
-                <button class="tab-btn" onclick="showTab('diets-tab')">🥗 Dietas</button>
-                <button class="tab-btn" onclick="showTab('blacklist-tab')">📋 Lista Negra</button>
+                <button type="button" class="tab-btn active" onclick="showTab('pantry-tab', this)">🥫 Despensa</button>
+                <button type="button" class="tab-btn" onclick="showTab('allergies-tab', this)">🚫 Alergias</button>
+                <button type="button" class="tab-btn" onclick="showTab('diets-tab', this)">🥗 Dietas</button>
+                <button type="button" class="tab-btn" onclick="showTab('blacklist-tab', this)">📋 Lista Negra</button>
             </div>
 
             <!-- ABA DESPENSA -->
@@ -82,7 +81,7 @@
                         </select>
                         <input type="date" id="pantry-expiry" class="form-input">
                     </div>
-                    <button class="btn btn-primary" onclick="addPantryItem()">Adicionar</button>
+                    <button type="button" class="btn btn-primary" onclick="addPantryItem()">Adicionar</button>
                 </div>
 
                 <h3>Itens na Despensa</h3>
@@ -94,7 +93,7 @@
                 <div class="form-group">
                     <label><b>As suas alergias/intolerâncias:</b></label>
                     <div id="allergies-checkboxes" class="checkboxes"></div>
-                    <button class="btn btn-primary" onclick="saveAllergies()">Guardar Alergias</button>
+                    <button type="button" class="btn btn-primary" onclick="saveAllergies()">Guardar Alergias</button>
                 </div>
             </div>
 
@@ -103,7 +102,7 @@
                 <div class="form-group">
                     <label><b>As suas dietas:</b></label>
                     <div id="diets-checkboxes" class="checkboxes"></div>
-                    <button class="btn btn-primary" onclick="saveDiets()">Guardar Dietas</button>
+                    <button type="button" class="btn btn-primary" onclick="saveDiets()">Guardar Dietas</button>
                 </div>
             </div>
 
@@ -122,7 +121,7 @@
                         </select>
                     </div>
                     <input type="text" id="blacklist-motivo" placeholder="Motivo (opcional)" class="form-input">
-                    <button class="btn btn-primary" onclick="savePreference()">Guardar Preferência</button>
+                    <button type="button" class="btn btn-primary" onclick="savePreference()">Guardar Preferência</button>
                 </div>
                 <h3>As suas Preferências</h3>
                 <div id="preferences-list" class="item-list"></div>
@@ -140,8 +139,8 @@
             <h3>Passos de Confeção:</h3>
             <ol id="recipe-steps"></ol>
             <div class="recipe-actions">
-                <button class="btn btn-primary" onclick="saveFavorite()">⭐ Guardar nos Favoritos</button>
-                <button class="btn btn-secondary" onclick="rateRecipe()">📝 Avaliar</button>
+                <button type="button" class="btn btn-primary" onclick="saveFavorite()">⭐ Guardar nos Favoritos</button>
+                <button type="button" class="btn btn-secondary" onclick="rateRecipe()">📝 Avaliar</button>
             </div>
         </section>
 
@@ -160,9 +159,7 @@
         <!-- 7. ECRÃ DO PAINEL DO ADMINISTRADOR -->
         <section id="admin-screen" class="card hidden">
             <h1>Painel de Administrador ⚙️</h1>
-            <div class="grid" id="admin-metrics">
-                <!-- Preenchido via JS -->
-            </div>
+            <div class="grid" id="admin-metrics"></div>
             <h3>Utilizadores</h3>
             <div id="admin-users" class="item-list"></div>
         </section>
@@ -182,8 +179,8 @@
             </div>
             <textarea id="rating-comment" placeholder="Comentário (opcional)"></textarea>
             <div class="modal-actions">
-                <button class="btn btn-primary" onclick="submitRating()">Enviar</button>
-                <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="submitRating()">Enviar</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
             </div>
         </div>
     </div>

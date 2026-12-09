@@ -48,11 +48,11 @@ async function getPool() {
 
 /**
  * Executa uma query com parâmetros (preparada)
- * @param {string} query - Query SQL
+ * @param {string} sqlQuery - Query SQL
  * @param {Object} params - Parâmetros nomeados { nome: valor }
  * @returns {Promise<sql.IResult<any>>}
  */
-async function query(query, params = {}) {
+async function query(sqlQuery, params = {}) {
     const pool = await getPool();
     const request = pool.request();
 
@@ -61,35 +61,35 @@ async function query(query, params = {}) {
         request.input(key, value);
     });
 
-    return request.query(query);
+    return request.query(sqlQuery);
 }
 
 /**
  * Executa uma query que devolve uma única linha
  */
-async function queryOne(query, params = {}) {
-    const result = await query(query, params);
+async function queryOne(sqlQuery, params = {}) {
+    const result = await query(sqlQuery, params);
     return result.recordset[0] || null;
 }
 
 /**
  * Executa uma query que devolve múltiplas linhas
  */
-async function queryAll(query, params = {}) {
-    const result = await query(query, params);
+async function queryAll(sqlQuery, params = {}) {
+    const result = await query(sqlQuery, params);
     return result.recordset;
 }
 
 /**
  * Executa um INSERT/UPDATE/DELETE e devolve linhas afetadas
  */
-async function execute(query, params = {}) {
+async function execute(sqlQuery, params = {}) {
     const pool = await getPool();
     const request = pool.request();
     Object.entries(params).forEach(([key, value]) => {
         request.input(key, value);
     });
-    const result = await request.query(query);
+    const result = await request.query(sqlQuery);
     return result.rowsAffected[0];
 }
 

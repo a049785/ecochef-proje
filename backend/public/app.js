@@ -3,14 +3,23 @@
  * Comunicação com API backend via Auth.apiFetch()
  */
 
-// Estado global
 let currentRecipeId = null;
 let selectedRating = 0;
 
-// Inicialização
 document.addEventListener('DOMContentLoaded', () => {
-    // Verificar se há token na URL (callback do OAuth server-side)
     handleAuthCallback();
+
+    const ratingStars = document.getElementById('rating-stars');
+    if (ratingStars) {
+        ratingStars.addEventListener('click', (e) => {
+            if (e.target.dataset.rating) {
+                selectedRating = Number(e.target.dataset.rating);
+                document.querySelectorAll('#rating-stars span').forEach((s, i) => {
+                    s.classList.toggle('active', i < selectedRating);
+                });
+            }
+        });
+    }
 });
 
 // ============================================
@@ -23,14 +32,16 @@ function handleAuthCallback() {
     const error = urlParams.get('error');
 
     if (error) {
-        document.getElementById('login-error').textContent = `Erro: ${error}`;
-        document.getElementById('login-error').style.display = 'block';
+        const errEl = document.getElementById('login-error');
+        if (errEl) {
+            errEl.textContent = `Erro: ${error}`;
+            errEl.style.display = 'block';
+        }
         window.history.replaceState({}, document.title, window.location.pathname);
         return;
     }
 
     if (idToken) {
-        // Guardar token e validar
         localStorage.setItem('ecochef_id_token', idToken);
         Auth.validateTokenAndRestoreSession(idToken);
         window.history.replaceState({}, document.title, window.location.pathname);
@@ -43,13 +54,16 @@ function handleAuthCallback() {
 
 function showScreen(screenId) {
     const screens = document.querySelectorAll('.card');
-    screens.forEach(s => s.classList.add('hidden'));
+    screens.forEach(s => {
+        s.classList.add('hidden');
+        s.classList.remove('active-screen');
+    });
     const target = document.getElementById(screenId);
     if (target) {
         target.classList.remove('hidden');
+        target.classList.add('active-screen');
     }
 
-    // Carregar dados específicos do ecrã
     switch (screenId) {
         case 'dashboard-screen':
             loadDashboard();
@@ -69,14 +83,13 @@ function showScreen(screenId) {
     }
 }
 
-function showTab(tabId) {
-    // Esconder todas as tabs
+function showTab(tabId, btnEl) {
     document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
 
-    // Mostrar tab selecionada
-    document.getElementById(tabId).classList.remove('hidden');
-    event.target.classList.add('active');
+    const tab = document.getElementById(tabId);
+    if (tab) tab.classList.remove('hidden');
+    if (btnEl) btnEl.classList.add('active');
 }
 
 // ============================================
@@ -90,12 +103,10 @@ async function loadDashboard() {
     const menuEl = document.getElementById('daily-menu');
 
     try {
-        // Obter perfil para saudação
         const profileRes = await Auth.apiFetch('/perfil');
         const profile = await profileRes.json();
         welcomeEl.textContent = `Bem-vindo, ${profile.Nome}! Aqui está a sua ementa de hoje:`;
 
-        // TODO: Obter ementa do dia da API (quando endpoint existir)
         menuEl.innerHTML = `
             <div class="card-item">
                 <h3>🍳 Pequeno-almoço</h3>
@@ -155,7 +166,7 @@ function renderPantryList(items) {
                     📅 ${formatDate(item.DataValidade)}
                 </span>` : ''}
             </div>
-            <button class="btn btn-danger btn-sm" onclick="deletePantryItem(${item.IdItem})">Remover</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deletePantryItem(${item.IdItem})">Remover</button>
         </div>
     `).join('');
 }
@@ -276,6 +287,7 @@ async function loadDiets() {
             Auth.apiFetch('/perfil'),
         ]);
         const diets = await dietsRes.json();
+        const profile = await profileRes.json();
         const userDietIds = new Set(profile.dietas?.map(d => d.IdDieta) || []);
 
         const container = document.getElementById('diets-checkboxes');
@@ -330,7 +342,7 @@ function renderPreferencesList(prefs) {
         return;
     }
 
-    const icons = { 'Rejeitado': '🚫', 'Neutro': '⚪', 'Preferido': '⭐' };
+    const icons = { Rejeitado: '🚫', Neutro: '⚪', Preferido: '⭐' };
     container.innerHTML = prefs.map(p => `
         <div class="pantry-item">
             <div class="item-info">
@@ -398,7 +410,7 @@ function renderHistoryList(history) {
                 <span>${formatDateTime(h.DataPedido)}</span>
                 <span class="status ${h.Estado === 'Sucesso' ? 'success' : 'error'}">${h.Estado}</span>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="viewRecipe(${h.IdReceita})">Ver</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="viewRecipe(${h.IdReceita})">Ver</button>
         </div>
     `).join('');
 }
@@ -426,7 +438,7 @@ function renderFavoritesList(favorites) {
                 <strong>⭐ ${f.Titulo}</strong>
                 <span>${formatDate(f.DataGuardado)}</span>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="viewRecipe(${f.IdReceita})">Ver</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="viewRecipe(${f.IdReceita})">Ver</button>
         </div>
     `).join('');
 }
@@ -436,7 +448,6 @@ function renderFavoritesList(favorites) {
 // ============================================
 
 async function generateRecipe() {
-    // TODO: Implementar chamada a POST /api/receitas/gerar
     alert('Funcionalidade de geração de receita com IA será implementada na Fase 4.');
 }
 
@@ -489,15 +500,6 @@ function rateRecipe() {
 function closeModal() {
     document.getElementById('rating-modal').classList.add('hidden');
 }
-
-document.getElementById('rating-stars').addEventListener('click', (e) => {
-    if (e.target.dataset.rating) {
-        selectedRating = Number(e.target.dataset.rating);
-        document.querySelectorAll('#rating-stars span').forEach((s, i) => {
-            s.classList.toggle('active', i < selectedRating);
-        });
-    }
-});
 
 async function submitRating() {
     if (!selectedRating || !currentRecipeId) return;
@@ -575,10 +577,9 @@ function isExpiringSoon(dateStr) {
     const expiry = new Date(dateStr);
     const now = new Date();
     const diff = expiry - now;
-    return diff > 0 && diff < 3 * 24 * 60 * 60 * 1000; // 3 dias
+    return diff > 0 && diff < 3 * 24 * 60 * 60 * 1000;
 }
 
-// Disponibilizar globalmente para onclick inline
 window.showScreen = showScreen;
 window.showTab = showTab;
 window.addPantryItem = addPantryItem;
