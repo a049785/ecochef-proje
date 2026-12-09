@@ -9,7 +9,7 @@ on:
 env:
   AZURE_WEBAPP_NAME: ecochef-web        # Substitua pelo nome do seu App Service
   AZURE_WEBAPP_PACKAGE_PATH: './backend' # Caminho para o backend
-  NODE_VERSION: '20.x'
+  NODE_VERSION: '22.x'
 
 jobs:
   build-and-deploy:
@@ -33,6 +33,7 @@ jobs:
         run: |
           mkdir -p public
           cp -r ../frontend/* public/
+        working-directory: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
 
       - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v3
